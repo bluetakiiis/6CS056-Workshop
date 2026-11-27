@@ -11,7 +11,6 @@
         {{ $label }}
     </label>
 
-```
 <input
     type="{{ $type }}"
     id="{{ $name }}"
@@ -24,6 +23,4 @@
 @error($name)
     <p class="field-error">{{ $message }}</p>
 @enderror
-```
-
 </div>

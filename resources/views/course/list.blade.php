@@ -35,17 +35,19 @@
                                     View
                                 </a>
 
-                                <a
-                                    href="{{ route('courses.edit', $course) }}"
-                                    class="btn btn-primary"
-                                >
-                                    Edit
-                                </a>
+                                @can('manage-course', $course)
+                                    <a
+                                        href="{{ route('courses.edit', $course) }}"
+                                        class="btn btn-primary"
+                                    >
+                                        Edit
+                                    </a>
 
-                                <x-delete-form
-                                    :action="route('courses.destroy', $course)"
-                                    message="Are you sure you want to delete this course?"
-                                />
+                                    <x-delete-form
+                                        :action="route('courses.destroy', $course)"
+                                        message="Are you sure you want to delete this course?"
+                                    />
+                                @endcan
                             </div>
                         </td>
                     </tr>

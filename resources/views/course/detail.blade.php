@@ -17,22 +17,24 @@
 
     <div class="actions">
         <a
-            href="{{ route('courses.edit', $course) }}"
-            class="btn btn-primary"
-        >
-            Edit Course
-        </a>
-
-        <a
             href="{{ route('courses.index') }}"
             class="btn btn-secondary"
         >
             Back to Courses
         </a>
 
-        <x-delete-form
-            :action="route('courses.destroy', $course)"
-            message="Are you sure you want to delete this course?"
-        />
+        @can('manage-course', $course)
+            <a
+                href="{{ route('courses.edit', $course) }}"
+                class="btn btn-primary"
+            >
+                Edit Course
+            </a>
+
+            <x-delete-form
+                :action="route('courses.destroy', $course)"
+                message="Are you sure you want to delete this course?"
+            />
+        @endcan
     </div>
 </x-layouts.app>
