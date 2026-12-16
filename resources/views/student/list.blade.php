@@ -1,47 +1,74 @@
 <x-layouts.app title="Students">
-    <h1>Students</h1>
+    <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Students</h1>
+            <p class="mt-1 text-sm text-gray-500">
+                Browse, search and manage student records.
+            </p>
+        </div>
 
-    <p>
-        <a href="{{ route('students.create') }}" class="btn btn-primary">
+        <a
+            href="{{ route('students.create') }}"
+            class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
             Add Student
         </a>
-    </p>
-
-    <div class="form-group">
-        <label for="student-search">Search Students</label>
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search students..."
-        >
     </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 p-4">
+            <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">
+                Search Students
+            </label>
+            <input
+                type="search"
+                id="student-search"
+                placeholder="Search students..."
+                class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 md:max-w-sm"
+            >
+        </div>
 
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-        </tbody>
-    </table>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px] text-left text-sm">
+                <thead class="bg-gray-100 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">ID</th>
+                        <th class="px-4 py-3 font-semibold">Name</th>
+                        <th class="px-4 py-3 font-semibold">Email</th>
+                        <th class="px-4 py-3 font-semibold">Phone</th>
+                        <th class="px-4 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
 
-    <div id="student-pagination">
-        <button type="button" id="student-previous" class="btn btn-secondary" disabled>
-            Previous
-        </button>
+                <tbody id="student-table-body" class="divide-y divide-gray-200">
+                    {{-- Students will be loaded using Fetch API --}}
+                </tbody>
+            </table>
+        </div>
 
-        <span id="student-page">Page 1</span>
+        <div
+            id="student-pagination"
+            class="flex items-center justify-between gap-3 border-t border-gray-200 px-4 py-3"
+        >
+            <button
+                type="button"
+                id="student-previous"
+                class="inline-flex cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled
+            >
+                Previous
+            </button>
 
-        <button type="button" id="student-next" class="btn btn-secondary">
-            Next
-        </button>
+            <span id="student-page" class="text-sm text-gray-600">Page 1</span>
+
+            <button
+                type="button"
+                id="student-next"
+                class="inline-flex cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                Next
+            </button>
+        </div>
     </div>
 
     @push('scripts')
@@ -54,10 +81,17 @@
         const studentTableBody = document.querySelector('#student-table-body');
         const studentSearch = document.querySelector('#student-search');
 
+        const BTN_VIEW = 'inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500';
+        const BTN_EDIT = 'inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500';
+
         function escapeHtml(value) {
             const div = document.createElement('div');
             div.textContent = value ?? '';
             return div.innerHTML;
+        }
+
+        function messageRow(message) {
+            return `<tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">${message}</td></tr>`;
         }
 
         async function loadStudents(page = 1) {
@@ -92,29 +126,28 @@
                     return;
                 }
 
-                studentTableBody.innerHTML =
-                    '<tr><td colspan="5">Something went wrong. Please try again.</td></tr>';
+                studentTableBody.innerHTML = messageRow('Something went wrong. Please try again.');
             }
         }
 
         function renderStudents(data) {
             if (data.students.length === 0) {
-                return '<tr><td colspan="5">No students found.</td></tr>';
+                return messageRow('No students found.');
             }
 
             let studentTableRows = '';
 
             data.students.forEach(student => {
                 studentTableRows += `
-                    <tr>
-                        <td>${escapeHtml(student.id)}</td>
-                        <td>${escapeHtml(student.name)}</td>
-                        <td>${escapeHtml(student.email)}</td>
-                        <td>${escapeHtml(student.phone)}</td>
-                        <td>
-                            <div class="actions">
-                                <a href="/students/${student.id}" class="btn btn-secondary">View</a>
-                                <a href="/students/${student.id}/edit" class="btn btn-primary">Edit</a>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(student.id)}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">${escapeHtml(student.name)}</td>
+                        <td class="px-4 py-3">${escapeHtml(student.email)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(student.phone)}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2 whitespace-nowrap">
+                                <a href="/students/${student.id}" class="${BTN_VIEW}">View</a>
+                                <a href="/students/${student.id}/edit" class="${BTN_EDIT}">Edit</a>
                             </div>
                         </td>
                     </tr>
@@ -129,10 +162,13 @@
             const nextButton = document.querySelector('#student-next');
             const pageLabel = document.querySelector('#student-page');
 
+            // Disable Previous on the first page.
             previousButton.disabled = currentStudentPage === 1;
 
+            // Disable Next on the last page.
             nextButton.disabled = currentStudentPage === lastStudentPage;
 
+            // Display the current page.
             pageLabel.textContent = `Page ${currentStudentPage}`;
         }
 
